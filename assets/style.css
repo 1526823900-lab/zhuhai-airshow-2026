@@ -1932,8 +1932,10 @@ body[data-mode="2d"] .scale-meter { display: none; }
   background: linear-gradient(110deg, rgba(5, 19, 25, 0.88), rgba(5, 16, 21, 0.72));
   color: var(--ink-2);
   box-shadow: 0 7px 25px rgba(0, 0, 0, 0.28);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
   transform: translate(-50%, calc(-100% - var(--wl-shift, 0px)));
   transition: border-color 0.22s, background 0.22s, box-shadow 0.22s;
 }
