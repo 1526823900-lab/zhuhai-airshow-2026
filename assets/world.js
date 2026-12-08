@@ -2730,22 +2730,27 @@
         c.fillText('PAVILION / CHINA AIRSHOW', 0, 158);
         c.restore();
       });
-      const badge = new THREE.Mesh(
-        new THREE.PlaneGeometry(10.5, 10.5),
-        new THREE.MeshBasicMaterial({
-          map: badgeTex,
-          transparent: true,
-          opacity: 0.66,
-          side: THREE.DoubleSide,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false,
-          toneMapped: false
-        })
-      );
+      badgeTex.generateMipmaps = true;
+      badgeTex.minFilter = THREE.LinearMipmapLinearFilter;
+      const badgeMat = new THREE.MeshBasicMaterial({
+        map: badgeTex,
+        transparent: true,
+        opacity: 0.82,
+        side: THREE.DoubleSide,
+        blending: THREE.NormalBlending,
+        depthWrite: false,
+        alphaTest: 0.02,
+        toneMapped: false
+      });
+      badgeMat.polygonOffset = true;
+      badgeMat.polygonOffsetFactor = -1;
+      badgeMat.polygonOffsetUnits = -1;
+      const badge = new THREE.Mesh(new THREE.PlaneGeometry(10.5, 10.5), badgeMat);
       badge.rotation.x = -Math.PI / 2;
-      badge.position.set(0, roofTop + 0.38, 0);
+      badge.position.set(0, roofTop + 0.42, 0);
+      badge.renderOrder = 2;
       parent.add(badge);
-      this.pulseMats.push({ mat: badge.material, base: 0.58, speed: 0.42 + index * 0.03, phase: index });
+      // Keep roof identifiers static: no opacity pulse, no shimmer.
     }
 
     _barrelRoof(parent, w, d, h, baseY, roofMat, accentBasic) {
@@ -5566,13 +5571,25 @@
         const y = (-this._tmpVec.y * 0.5 + 0.5) * height;
         if (this._tmpVec.z > 1 || this._tmpVec.z < -1 || x < -110 || x > width + 110 || y < -40 || y > height + 80) {
           el.classList.add('is-offscreen');
+          el._lx = null;
+          el._ly = null;
           return;
         }
         el.classList.remove('is-offscreen');
-        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+        const tx = x.toFixed(1);
+        const ty = y.toFixed(1);
+        if (el._lx !== tx || el._ly !== ty) {
+          el.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+          el._lx = tx;
+          el._ly = ty;
+        }
         el.classList.toggle('is-active', isActive);
         el.classList.toggle('is-hovered', isHover);
-        el.style.zIndex = isActive ? 5 : isHover ? 4 : 1;
+        const z = isActive ? 5 : isHover ? 4 : 1;
+        if (el._lz !== z) {
+          el.style.zIndex = z;
+          el._lz = z;
+        }
         if (this.mode === '2d') {
           visible.push({ el, x, y, active: isActive, hovered: isHover, width: hs.labelWidth });
         } else {
@@ -5606,7 +5623,11 @@
             shift += push;
             box = { left: box.left, right: box.right, top: box.top - push, bottom: box.bottom - push };
           }
-          v.el.style.setProperty('--wl-shift', shift.toFixed(1) + 'px');
+          const shiftValue = shift.toFixed(1) + 'px';
+          if (v.el._lshift !== shiftValue) {
+            v.el.style.setProperty('--wl-shift', shiftValue);
+            v.el._lshift = shiftValue;
+          }
           placed.push(box);
         });
       }
