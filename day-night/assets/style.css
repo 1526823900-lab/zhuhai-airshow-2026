@@ -1142,19 +1142,14 @@ body[data-mode="2d"] .scale-meter { display: none; }
   align-items: center;
   justify-content: center;
   position: relative;
-  border: 1px solid color-mix(in srgb, var(--item-accent) 22%, transparent);
-  border-radius: 3px 10px 3px 10px;
-  background: color-mix(in srgb, var(--item-accent) 6%, rgba(7, 22, 28, 0.5));
+  border: 1px solid color-mix(in srgb, var(--item-accent) 20%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--item-accent) 7%, rgba(7, 22, 28, 0.46));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
   color: var(--item-accent);
 }
-.detail-icon::before {
-  content: "";
-  position: absolute;
-  inset: 4px;
-  border: 1px solid color-mix(in srgb, var(--item-accent) 11%, transparent);
-  border-radius: 2px 7px 2px 7px;
-}
-.detail-icon svg { width: 29px; height: 29px; filter: drop-shadow(0 0 9px color-mix(in srgb, var(--item-accent) 50%, transparent)); }
+.detail-icon::before { display: none; }
+.detail-icon svg { width: 26px; height: 26px; filter: drop-shadow(0 0 7px color-mix(in srgb, var(--item-accent) 30%, transparent)); }
 .detail-tagline {
   position: relative;
   margin: 14px 0 15px;
