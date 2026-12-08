@@ -1143,6 +1143,7 @@
       this.sceneryGroup.add(coastLights);
 
       this.particles3D = this._buildParticles();
+      this.particles3D.visible = false;
       this.sceneryGroup.add(this.particles3D);
     }
 
@@ -2705,6 +2706,9 @@
           transparent: true,
           opacity: 0.95,
           depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -1,
+          polygonOffsetUnits: -1,
           toneMapped: false
         });
         const coveY = roofTop + 0.32;
@@ -2737,6 +2741,9 @@
           opacity: 0.88,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -1,
+          polygonOffsetUnits: -1,
           toneMapped: false
         });
         const nightWindows = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.76, h * 0.22), nightWindowMat);
@@ -3659,12 +3666,15 @@
           opacity: 0.52,
           side: THREE.DoubleSide,
           depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -1,
+          polygonOffsetUnits: -1,
           blending: THREE.AdditiveBlending,
           toneMapped: false
         })
       );
       padNightRing.rotation.x = -Math.PI / 2;
-      padNightRing.position.y = 0.09;
+      padNightRing.position.y = 0.14;
       root.add(padNightRing);
       this.nightMeshes.push(padNightRing);
       plate.rotation.x = -0.16;
@@ -5467,7 +5477,7 @@
       if (this.flightMarkerGroup) this.flightMarkerGroup.visible = is3d;
       if (this.flightGroup) this.flightGroup.visible = is3d && this._flight.active;
       if (this.ambientBirds) this.ambientBirds.visible = is3d && !this._flight.active;
-      if (this.particles3D) this.particles3D.visible = is3d;
+      if (this.particles3D) this.particles3D.visible = false;
       this.hotspots.forEach((hs) => {
         if (hs.marker) hs.marker.visible = is3d && !hs.filtered;
         if (hs.beam) hs.beam.visible = is3d;
@@ -6196,14 +6206,14 @@
     _updateWorldAnimations(dt) {
       this.skyUniforms.uTime.value = this.time;
       this.oceanUniforms.uTime.value = this.time;
-      if (this.stars) this.stars.material.opacity = this.themeProgress * (0.38 + Math.sin(this.time * 0.4) * 0.05);
+      if (this.stars) this.stars.material.opacity = this.themeProgress * 0.42;
 
       if (this.particles3D) {
         this.particles3D.rotation.y = this.time * 0.006;
         this.particles3D.position.y = Math.sin(this.time * 0.22) * 0.8;
       }
       if (this.groundGrid) {
-        this.groundGrid.material.opacity = 0.25 + Math.sin(this.time * 0.5) * 0.055;
+        this.groundGrid.material.opacity = 0.25;
       }
       if (this.centralRing) {
         const d = this.centralRing.userData;
@@ -6211,21 +6221,18 @@
         d.ringB.rotation.z = -this.time * 0.13;
         d.core.rotation.x = this.time * 0.45;
         d.core.rotation.y = this.time * 0.3;
-        d.glow.material.opacity = 0.34 + Math.sin(this.time * 1.2) * 0.08;
+        d.glow.material.opacity = 0.38;
         d.spark.rotation.y = this.time * 0.05;
       }
       if (this.controlTower) {
         this.controlTower.userData.radar.rotation.y = this.time * 0.55;
-        this.controlTower.userData.beacon.material.color.setHex(
-          Math.sin(this.time * 3.2) > 0 ? 0xff5c4f : 0x561b17
-        );
       }
       if (this.radarGroupHQ) {
         this.radarGroupHQ.rotation.y = 0.7 + Math.sin(this.time * 0.28) * 0.35;
       }
 
       this.pulseMats.forEach((p) => {
-        p.mat.opacity = clamp(p.base + Math.sin(this.time * 1.7 * p.speed + p.phase) * 0.28, 0.08, 1);
+        p.mat.opacity = clamp(p.base, 0.2, 1);
       });
       this.rotators.forEach((r) => {
         if (r.obj) {
