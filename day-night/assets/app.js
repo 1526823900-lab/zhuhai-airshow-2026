@@ -31,23 +31,38 @@
     experience: '体验'
   };
 
+  /* Detail icons: Lucide (ISC), https://lucide.dev
+     Copyright (c) 2026 Lucide Icons and Contributors.
+     Permission to use, copy, modify, and/or distribute this software for any
+     purpose with or without fee is hereby granted, provided that the above
+     copyright notice and this permission notice appear in all copies.
+     THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+     WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+     MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+     ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+     WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+     ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+     OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
+  const ICON_ATTRS = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+  const PLANE_ICON = `<svg ${ICON_ATTRS}><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2"/></svg>`;
   const ICONS = {
-    pavilion: `<svg viewBox="0 0 32 32" fill="none"><path d="M4 14 16 5l12 9v13H4V14Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/><path d="M11 27V17h10v10M4 14h24" stroke="currentColor" stroke-width="1.25"/><path d="M9 10.8 16 6l7 4.8" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg>`,
-    space: `<svg viewBox="0 0 32 32" fill="none"><path d="M16 3.5c4.7 3.6 7 8.3 7 14l-3.1 3.8h-7.8L9 17.5c0-5.7 2.3-10.4 7-14Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/><circle cx="16" cy="13" r="2.6" stroke="currentColor" stroke-width="1.25"/><path d="m12.1 21.3-3.3 5 5.1-1.2M19.9 21.3l3.3 5-5.1-1.2M14.8 24.7 16 28l1.2-3.3" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    drone: `<svg viewBox="0 0 32 32" fill="none"><rect x="12.3" y="12.3" width="7.4" height="7.4" rx="2" stroke="currentColor" stroke-width="1.25"/><path d="M12.6 12.6 7.2 7.2M19.4 12.6l5.4-5.4M12.6 19.4l-5.4 5.4M19.4 19.4l5.4 5.4" stroke="currentColor" stroke-width="1.25"/><circle cx="6.2" cy="6.2" r="2.6" stroke="currentColor" stroke-width="1.25"/><circle cx="25.8" cy="6.2" r="2.6" stroke="currentColor" stroke-width="1.25"/><circle cx="6.2" cy="25.8" r="2.6" stroke="currentColor" stroke-width="1.25"/><circle cx="25.8" cy="25.8" r="2.6" stroke="currentColor" stroke-width="1.25"/></svg>`,
-    airliner: `<svg viewBox="0 0 32 32" fill="none"><path d="M16 3.5c1.1 1.3 1.7 3 1.7 5v6.2l9 5.2v2.7l-9-2.7v4.7l3 2.3v2l-4.7-1.4-4.7 1.4v-2l3-2.3v-4.7l-9 2.7v-2.7l9-5.2V8.5c0-2 .6-3.7 1.7-5Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
-    defense: `<svg viewBox="0 0 32 32" fill="none"><path d="m17.7 3.5 6.2 6.2-3.6 9.7-2.6-2.6-3.1 6.5-4.5-4.5 6.5-3.1-2.6-2.6 9.7-3.6Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/><path d="M10.2 21.8 4.5 27.5M8.5 17.8l5.7 5.7M4 28l4-1-3-3-1 4Z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    engine: `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="11.5" stroke="currentColor" stroke-width="1.25"/><circle cx="16" cy="16" r="6.2" stroke="currentColor" stroke-width="1.25"/><circle cx="16" cy="16" r="2.2" stroke="currentColor" stroke-width="1.25"/><path d="M16 4.5v4M16 23.5v4M4.5 16h4M23.5 16h4M8 8l3 3M21 21l3 3M24 8l-3 3M11 21l-3 3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>`,
-    evtol: `<svg viewBox="0 0 32 32" fill="none"><path d="M10 18.5c0-4.2 2.4-7.4 6-7.4s6 3.2 6 7.4c0 3.1-1.5 5.5-3.3 6.6h-5.4c-1.8-1.1-3.3-3.5-3.3-6.6Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/><path d="M16 3.5v7.6M7 6l3.3 4.4M25 6l-3.3 4.4M3.5 13.5h5M23.5 13.5h5" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"/><path d="M13 21.5h6M14 24.5h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>`,
-    globe: `<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="11.5" stroke="currentColor" stroke-width="1.25"/><path d="M4.8 12h22.4M4.8 20h22.4M16 4.5c-3.1 3.2-4.7 7-4.7 11.5s1.6 8.3 4.7 11.5c3.1-3.2 4.7-7 4.7-11.5S19.1 7.7 16 4.5Z" stroke="currentColor" stroke-width="1.1"/></svg>`,
-    jet: `<svg viewBox="0 0 32 32" fill="none"><path d="m4 16.8 24-9.3-9.7 9.8-1.2 9.2-4.1-6.4L4 16.8Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/><path d="m13 20.1 6.6-5.4" stroke="currentColor" stroke-width="1.1"/></svg>`,
-    transport: `<svg viewBox="0 0 32 32" fill="none"><path d="M3.5 19.5 17 8.3c3-2.4 6.4-3.8 10.5-4.3-1 3.4-2.8 6-5.5 8.1l-4.2 3.2 2.5 4.4-4 5.3-3.1-6.5-6.9 2.2-2.8-1.2Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>`,
-    seaplane: `<svg viewBox="0 0 32 32" fill="none"><path d="m4 17.5 20.8-7.8-7.9 7.5-1.6 7-3-5.2L4 17.5Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M3.5 24.5c2 0 2 1.5 4 1.5s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>`,
-    dronewing: `<svg viewBox="0 0 32 32" fill="none"><path d="M16 6.2c4.7 0 8.2 2.4 12 8.2-3.8 5.8-7.3 8.2-12 8.2s-8.2-2.4-12-8.2c3.8-5.8 7.3-8.2 12-8.2Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M16 8.5v12.2M9.8 15h12.4" stroke="currentColor" stroke-width="1" opacity=".65"/><circle cx="16" cy="14.5" r="2.3" stroke="currentColor" stroke-width="1.1"/></svg>`,
-    uav: `<svg viewBox="0 0 32 32" fill="none"><path d="M10.5 16.5 3 14.4v-1.6l7.5-2.1 5-2.7h1l5 2.7 7.5 2.1v1.6l-7.5 2.1-5 2.8h-1l-5-2.8Z" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round"/><path d="m12 10.7 4 2.2 4-2.2M12 22.2l4-2.2 4 2.2M16 13v6" stroke="currentColor" stroke-width="1.1"/><circle cx="20.8" cy="24.8" r="1.7" stroke="currentColor" stroke-width="1.1"/></svg>`,
-    heli: `<svg viewBox="0 0 32 32" fill="none"><path d="M12.2 13.8h8.5c2.5 0 4.3 1.8 4.3 4.2 0 2.5-1.8 4.2-4.3 4.2h-4l-4.8 3h-1.3v-3h-1.6c-1.8 0-3.1-1.4-3.1-3.2v-1.9c0-1.8 1.3-3.3 3.1-3.3h3.2Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M5 6.5h22M16 6.5v4.7M23.8 20.5h4M25 18.5v4" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"/><path d="M17 18h4" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"/></svg>`,
-    show: `<svg viewBox="0 0 32 32" fill="none"><path d="M5 26c4.2-9.2 10-14.7 17.4-16.7l4.6-1.3-2.7 4c-2.3 3.5-5.5 6.2-9.7 8.1M14.6 20.1c1.5 2.2 3.4 3.8 5.8 4.8" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/><path d="M3.5 18.5c3.8-1.2 7-3.7 9.5-7.4 2.2 2.8 5.1 4.7 8.6 5.5M6 9c2.8 0 4.4 1.3 5.2 3.4M23.5 23.7c.5 2.2 2 3.5 4.5 3.8" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"/></svg>`,
-    gate: `<svg viewBox="0 0 32 32" fill="none"><path d="M5 28V10.5L16 3l11 7.5V28M9 28V14.4l7-4.6 7 4.6V28" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M12.5 28v-7.5h7V28M5 12.2h22" stroke="currentColor" stroke-width="1.2"/><path d="M13 6.2h6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>`
+    pavilion: `<svg ${ICON_ATTRS}><path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/></svg>`,
+    space: `<svg ${ICON_ATTRS}><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/></svg>`,
+    globe: `<svg ${ICON_ATTRS}><path d="M21.54 15H17a2 2 0 0 0-2 2v4.54"/><path d="M7 3.34V5a3 3 0 0 0 3 3 2 2 0 0 1 2 2c0 1.1.9 2 2 2a2 2 0 0 0 2-2c0-1.1.9-2 2-2h3.17"/><path d="M11 21.95V18a2 2 0 0 0-2-2 2 2 0 0 1-2-2v-1a2 2 0 0 0-2-2H2.05"/><circle cx="12" cy="12" r="10"/></svg>`,
+    defense: `<svg ${ICON_ATTRS}><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>`,
+    aircraft: PLANE_ICON,
+    show: `<svg ${ICON_ATTRS}><path d="M2 22h20"/><path d="M6.36 17.4 4 17l-2-4 1.1-.55a2 2 0 0 1 1.8 0l.17.1a2 2 0 0 0 1.8 0L8 12 5 6l.9-.45a2 2 0 0 1 2.09.2l4.02 3a2 2 0 0 0 2.1.2l4.19-2.06a2.4 2.4 0 0 1 1.73-.17L21 7a1.4 1.4 0 0 1 .87 1.99l-.38.76c-.23.46-.6.84-1.07 1.08L7.58 17.2a2 2 0 0 1-1.22.18Z"/></svg>`,
+    gate: `<svg ${ICON_ATTRS}><path d="M10 21H2"/><path d="M10 3H7a2 2 0 0 0-2 2v16"/><path d="M14 12h.01"/><path d="M19 21V5a2 2 0 0 0-1.675-1.974l-6.163-1.013A1 1 0 0 0 10 3v18a1 1 0 0 0 1.124.992z"/><path d="M22 21h-3"/></svg>`,
+    experience: `<svg ${ICON_ATTRS}><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>`,
+    jet: PLANE_ICON,
+    transport: PLANE_ICON,
+    seaplane: PLANE_ICON,
+    airliner: PLANE_ICON,
+    uav: PLANE_ICON,
+    dronewing: PLANE_ICON,
+    heli: PLANE_ICON,
+    engine: PLANE_ICON,
+    evtol: PLANE_ICON
   };
 
   const dom = {
@@ -439,7 +454,8 @@
     dom.detailTitle.textContent = p.name;
     dom.detailEn.textContent = p.en;
     dom.detailTagline.textContent = p.tagline;
-    dom.detailIcon.innerHTML = ICONS[p.icon] || ICONS.jet;
+    dom.detailIcon.innerHTML = ICONS[p.icon] || ICONS[p.category] || ICONS.aircraft;
+    dom.detailIcon.title = categoryLabel[p.category] || '';
     dom.detailStats.innerHTML = p.stats.map((s) => `
       <div class="stat">
         <span class="stat-k">${escapeHTML(s.k)}</span>
