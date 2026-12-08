@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#050d13">
+  <meta name="description" content="第十六届中国航展（2026）夜间总规沙盘：深色重绘场地图、浅色建筑模型、3D 全景与 2D 总规切换、官方原图对照、悬浮详情与移动端单键短按/长按交互。">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="珠海航展导览">
+  <title>珠海航展 2026 · 官方总规沙盘导览</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23071118'/%3E%3Cpath d='M8 38 56 20l-19 16-6 18-6-12-17-4Z' fill='%2358e6ff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body data-mode="3d" class="is-loading">
+
+  <!-- ============ 3D / 2D canvas ============ -->
+  <canvas id="world" aria-label="珠海航展三维数字沙盘。拖动旋转，滚轮或双指缩放，点击展点查看详情。"></canvas>
+  <div class="scene-vignette" aria-hidden="true"></div>
+  <div class="scene-grain" aria-hidden="true"></div>
+  <div class="scene-scan" aria-hidden="true"></div>
+  <div class="focus-dimmer" id="focusDimmer" aria-hidden="true"></div>
+
+  <!-- ============ 2D blueprint overlay ============ -->
+  <div class="blueprint-overlay" aria-hidden="true">
+    <div class="bp-grid"></div>
+    <div class="bp-corner bp-tl"></div>
+    <div class="bp-corner bp-tr"></div>
+    <div class="bp-corner bp-bl"></div>
+    <div class="bp-corner bp-br"></div>
+    <div class="bp-title"><i></i> OFFICIAL SITE PLAN / 2026</div>
+    <div class="bp-coord">16TH AIRSHOW CHINA&nbsp;&nbsp;·&nbsp;&nbsp;ZHUHAI JINWAN</div>
+    <div class="bp-scale"><span class="bp-scale-bar" id="bpScaleBar"></span><em id="bpScaleLabel">100 M · 实尺</em></div>
+    <div class="bp-north"><span>N</span><i></i></div>
+    <div class="bp-rotate-note"><span>PORTRAIT PLAN</span><b>图纸旋转 90°</b><em>NORTH&nbsp;← · 横屏阅读</em></div>
+    <div class="bp-cross bp-cross-a"></div>
+    <div class="bp-cross bp-cross-b"></div>
+  </div>
+
+  <button type="button" class="original-btn" id="originalBtn"><span class="original-dot"></span>官方原图 <em>2026</em></button>
+
+  <!-- ============ HTML labels anchored to 3D world ============ -->
+  <div id="labelLayer" class="label-layer" aria-hidden="true"></div>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" class="hud">
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M24 2.8 43 13.7v20.6L24 45.2 5 34.3V13.7L24 2.8Z" stroke="currentColor" stroke-width="1" opacity=".45"/>
+            <path d="M24 7.2 38.8 15.7v16.6L24 40.8 9.2 32.3V15.7L24 7.2Z" stroke="currentColor" stroke-width=".6" opacity=".2"/>
+            <path d="m13.7 27.1 21.9-9-9.6 8.1-2.3 7-2.6-4.7-7.4-1.4Z" fill="currentColor"/>
+            <circle cx="35.7" cy="17" r="1.4" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <p class="eyebrow"><span class="signal-dot"></span> ZHUHAI AIRSHOW 2026 <span class="slash">/</span> 官方总规 · 重绘</p>
+          <h1>珠海航展<span class="brand-cn">全景导览</span></h1>
+        </div>
+      </div>
+
+      <div class="mode-switch" role="group" aria-label="视图模式">
+        <span class="mode-glider" aria-hidden="true"></span>
+        <button type="button" class="mode-btn" data-mode-btn="2d" aria-pressed="false">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 4.2 8 1.5l6 2.7L8 7 2 4.2Zm0 3.7L8 10.7l6-2.8M2 11.6 8 14.3l6-2.7" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg>
+          <span>2D 平面图</span>
+        </button>
+        <button type="button" class="mode-btn is-active" data-mode-btn="3d" aria-pressed="true">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.5 14 5v6l-6 3.5L2 11V5l6-3.5Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/><path d="M2.4 5.2 8 8.6l5.6-3.4M8 8.6v5.7" stroke="currentColor" stroke-width="1.1"/></svg>
+          <span>3D 全景</span>
+        </button>
+      </div>
+
+      <div class="top-actions">
+        <div class="clock" aria-label="珠海当地时间">
+          <span id="clockTime">--:--</span>
+          <small>UTC+8 · 珠海</small>
+        </div>
+        <button type="button" class="icon-btn directory-toggle" id="directoryBtn" aria-label="打开探索目录" aria-expanded="true" title="探索目录">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="15.5" cy="14.5" r="1.3" stroke="currentColor" stroke-width="1.1"/></svg>
+          <span class="icon-btn-label">目录</span>
+        </button>
+        <button type="button" class="icon-btn" id="fullscreenBtn" aria-label="进入全屏" title="全屏">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7 3.5H3.5V7M13 3.5h3.5V7M7 16.5H3.5V13M13 16.5h3.5V13" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="icon-btn help-toggle" id="helpBtn" aria-label="操作说明" title="操作说明">
+          <span class="help-glyph">?</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="mobile-stage-hint" aria-hidden="true"><span>PORTRAIT MODEL</span><b>横屏看模型</b><em>2D 查看总规</em></div>
+
+    <!-- ============ explore index ============ -->
+    <aside class="directory glass-panel" id="directory" aria-label="探索目录">
+      <div class="panel-corner pc-a" aria-hidden="true"></div>
+      <div class="panel-corner pc-b" aria-hidden="true"></div>
+      <div class="panel-head">
+        <div>
+          <p class="kicker">EXPLORE INDEX</p>
+          <h2>探索目录</h2>
+        </div>
+        <button type="button" class="panel-close" id="directoryClose" aria-label="收起探索目录">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="directory-meta">
+        <span><b id="directoryCount">22</b> 个可探索点位</span>
+        <span class="live-tag"><i></i> 2026 SITE PLAN</span>
+      </div>
+      <button type="button" class="directory-flight" id="directoryFlightBtn">
+        <span class="df-live"><i></i></span>
+        <span class="df-copy"><small>FLIGHT SHOW / 现场</small><b>启动飞行表演</b></span>
+        <span class="df-arrow" aria-hidden="true">→</span>
+      </button>
+      <div class="filter-row" id="filterRow" role="group" aria-label="按类别筛选"></div>
+      <div class="point-list" id="pointList"></div>
+      <div class="directory-foot">
+        <span>依据 2026 官方场地图重绘</span>
+        <span>统一比例 · 非官方</span>
+      </div>
+    </aside>
+    <div class="screen-scrim" id="screenScrim" aria-hidden="true"></div>
+
+    <!-- ============ stage meta ============ -->
+    <div class="stage-readout" aria-hidden="true">
+      <div class="readout-line">
+        <span class="readout-dot"></span>
+        <b id="viewModeReadout">3D PANORAMA</b>
+        <span class="readout-sep">/</span>
+        <span id="viewAngleReadout">ELEV 40°</span>
+      </div>
+      <div class="readout-coords">
+        <span>22.0°N · 113.4°E</span>
+        <i></i>
+        <span>ZHUHAI · JINWAN</span>
+      </div>
+    </div>
+
+    <div class="scale-meter" id="scaleMeter" aria-hidden="true">
+      <span class="scale-meter-bar"></span>
+      <span class="scale-meter-copy"><b id="scaleMeterValue">100 M</b><em>REAL SCALE · 实尺</em></span>
+    </div>
+
+    <div class="scene-scale-note" aria-hidden="true">
+      <span>2026 OFFICIAL MAP</span>
+      <b>1u ≈ 4.8 m</b>
+      <em>官方场地图 · 横屏更清晰</em>
+    </div>
+
+    <div class="compass" aria-hidden="true">
+      <div class="compass-face">
+        <span class="compass-n">N</span>
+        <span class="compass-e">E</span>
+        <span class="compass-s">S</span>
+        <span class="compass-w">W</span>
+        <i class="compass-ticks"></i>
+        <i class="compass-needle" id="compassNeedle"></i>
+      </div>
+      <div class="compass-copy"><b id="compassHeading">000°</b><span>VIEW BEARING</span></div>
+    </div>
+
+    <!-- ============ detail panel ============ -->
+    <aside class="detail-panel glass-panel" id="detailPanel" aria-hidden="true" aria-labelledby="detailTitle" role="dialog">
+      <div class="detail-scanline" aria-hidden="true"></div>
+      <button type="button" class="detail-close" id="detailClose" aria-label="关闭详情">
+        <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="m4.5 4.5 9 9m0-9-9 9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="detail-topline">
+        <span class="detail-code" id="detailCode">NO.09</span>
+        <span class="detail-category" id="detailCategory">飞行器</span>
+        <span class="detail-online"><i></i> MODEL ONLINE</span>
+      </div>
+      <div class="detail-hero">
+        <div class="detail-hero-copy">
+          <h2 id="detailTitle">歼-20 威龙</h2>
+          <p class="detail-en" id="detailEn">J-20 STEALTH FIGHTER</p>
+        </div>
+        <div class="detail-icon" id="detailIcon" aria-hidden="true"></div>
+      </div>
+      <p class="detail-tagline" id="detailTagline"></p>
+      <div class="detail-stats" id="detailStats"></div>
+      <div class="detail-section">
+        <div class="section-label"><span>01</span> 点位档案</div>
+        <p class="detail-desc" id="detailDesc"></p>
+      </div>
+      <div class="detail-section">
+        <div class="section-label"><span>02</span> 不可错过</div>
+        <ul class="detail-highlights" id="detailHighlights"></ul>
+      </div>
+      <div class="detail-zone-row">
+        <span class="zone-label">所在区域</span>
+        <span class="zone-value" id="detailZone"></span>
+        <span class="zone-coord" id="detailCoord">X -43 / Z -64</span>
+      </div>
+      <div class="detail-actions">
+        <button type="button" class="cta cta-flight" id="detailFlightBtn" hidden>
+          <span class="cta-play" aria-hidden="true"></span> 开始飞行表演
+        </button>
+        <button type="button" class="cta cta-ghost" id="detailFocusBtn">聚焦视角</button>
+        <button type="button" class="cta cta-primary" id="detailNextBtn">下一站 <span aria-hidden="true">→</span></button>
+      </div>
+      <p class="detail-footnote">布局依据 2026 官方场地图 · 展陈与参数以现场及官方发布为准</p>
+    </aside>
+
+    <!-- ============ bottom controls ============ -->
+    <div class="bottom-dock">
+      <button type="button" class="flight-btn" id="flightBtn" aria-pressed="false">
+        <span class="flight-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="m3 14 18-8-7.2 8.1L11 22l-2.3-6.1L3 14Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="m8.7 15.9 5.1-4.5" stroke="currentColor" stroke-width="1.2"/></svg>
+          <i></i>
+        </span>
+        <span class="flight-copy"><small>AIRSHOW</small><b id="flightBtnLabel">飞行表演</b></span>
+        <span class="flight-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </button>
+      <button type="button" class="dock-icon" id="resetBtn" aria-label="重置视角" title="重置视角">
+        <svg viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M5.3 7.4A7 7 0 1 1 4 12.7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M4.5 3.6v4.5H9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+
+    <!-- ============ portrait fit toggle ============ -->
+    <button type="button" class="view-fit-btn" id="viewFitBtn" aria-label="切换竖屏核心视角与全图视角" aria-pressed="false">
+      <span class="vf-icon" aria-hidden="true">
+        <svg viewBox="0 0 18 18" fill="none"><path d="M6.5 3H3v3.5M11.5 3H15v3.5M6.5 15H3v-3.5M11.5 15H15v-3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="9" cy="9" r="2.1" stroke="currentColor" stroke-width="1.1"/></svg>
+      </span>
+      <b id="viewFitLabel">全图</b>
+      <em>FIT</em>
+    </button>
+    <!-- ============ one key control ============ -->
+    <div class="onekey-wrap" id="onekeyWrap">
+      <div class="onekey-caption">
+        <span>ONE KEY / 单键漫游</span>
+        <b>短按切换 · 长按进入</b>
+      </div>
+      <button type="button" class="onekey" id="oneKey" aria-label="单键漫游：短按切换点位，长按查看详情">
+        <svg class="onekey-progress" viewBox="0 0 112 112" aria-hidden="true">
+          <circle class="onekey-track" cx="56" cy="56" r="52"></circle>
+          <circle class="onekey-bar" id="oneKeyProgress" cx="56" cy="56" r="52"></circle>
+        </svg>
+        <span class="onekey-pulse" aria-hidden="true"></span>
+        <span class="onekey-core">
+          <span class="onekey-overline">轻点切换</span>
+          <strong id="oneKeyIndex">01</strong>
+          <span class="onekey-sub">长按进入</span>
+        </span>
+        <span class="onekey-orbit" aria-hidden="true"><i></i></span>
+      </button>
+    </div>
+
+    <div class="peek-card" id="peekCard" aria-hidden="true">
+      <span class="peek-accent" aria-hidden="true"></span>
+      <div class="peek-copy">
+        <span class="peek-meta"><b id="peekIndex">09</b><em id="peekCat">飞行器</em></span>
+        <strong id="peekTitle">歼-20 威龙</strong>
+        <p id="peekText"></p>
+      </div>
+      <span class="peek-hold">长按查看</span>
+    </div>
+
+    <div class="toast" id="toast" role="status">
+      <span class="toast-icon" aria-hidden="true"><i></i></span>
+      <span id="toastText">拖动旋转视角 · 悬浮展点查看详情</span>
+    </div>
+
+    <div class="live-badge" id="liveBadge" aria-hidden="true"><i></i> FLYOVER IN PROGRESS <span>金湾上空</span></div>
+    <button type="button" class="flight-stop" id="flightStopBtn" hidden><i></i><span>飞行表演中</span><b>停止</b></button>
+
+    <!-- ============ hover card ============ -->
+    <div class="hover-card" id="hoverCard" role="tooltip">
+      <div class="hover-head">
+        <span class="hover-cat" id="hoverCat">飞行器</span>
+        <span class="hover-index" id="hoverIndex">NO.09</span>
+      </div>
+      <h3 id="hoverTitle">歼-20 威龙</h3>
+      <p id="hoverSummary"></p>
+      <div class="hover-foot"><span>点击进入详情</span><span class="hover-key" aria-hidden="true">↗</span></div>
+      <span class="hover-corner" aria-hidden="true"></span>
+    </div>
+
+    <div class="sr-only" id="ariaLive" aria-live="polite"></div>
+  </div>
+
+  <!-- ============ loading ============ -->
+  <div class="loading-screen" id="loading">
+    <div class="loading-grid" aria-hidden="true"></div>
+    <div class="loading-center">
+      <div class="loader-mark" aria-hidden="true">
+        <span class="loader-ring lr-a"></span>
+        <span class="loader-ring lr-b"></span>
+        <span class="loader-ring lr-c"></span>
+        <svg viewBox="0 0 48 48" fill="none"><path d="m13.7 27.1 21.9-9-9.6 8.1-2.3 7-2.6-4.7-7.4-1.4Z" fill="currentColor"/></svg>
+        <i class="loader-plane"></i>
+      </div>
+      <p class="loading-kicker">BUILDING SITE MODEL / 2026</p>
+      <h2>正在搭建 2026 总规沙盘</h2>
+      <div class="loading-track"><i id="loadingBar"></i></div>
+      <p class="loading-status" id="loadingText">初始化三维场景 · 08%</p>
+    </div>
+    <div class="loading-foot">
+      <span>ZHUHAI · CHINA AIRSHOW</span>
+      <span>22.0°N / 113.4°E</span>
+    </div>
+  </div>
+
+  <!-- ============ help modal ============ -->
+  <div class="modal" id="helpModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-head">
+        <div>
+          <p class="kicker">FIELD MANUAL / 01—04</p>
+          <h2 id="helpTitle">怎么逛这座数字航展</h2>
+        </div>
+        <button type="button" class="panel-close" id="helpClose" aria-label="关闭操作说明">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="help-grid">
+        <article class="help-card">
+          <span class="help-no">01</span>
+          <div class="help-icon" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none"><path d="M9 3.5h10l1.2 21H7.8L9 3.5Z" stroke="currentColor" stroke-width="1.2"/><path d="M11 7h6M10.4 11.5h7.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="14" cy="18.5" r="2.4" stroke="currentColor" stroke-width="1.2"/></svg>
+          </div>
+          <h3>桌面端</h3>
+          <p>拖动旋转沙盘，滚轮缩放。把鼠标悬浮在展点上，会亮起光环并浮出简要信息；点击进入完整详情。</p>
+        </article>
+        <article class="help-card">
+          <span class="help-no">02</span>
+          <div class="help-icon" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none"><rect x="8" y="2.5" width="12" height="23" rx="2.4" stroke="currentColor" stroke-width="1.2"/><path d="M12 5.5h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="14" cy="22" r="1" fill="currentColor"/><path d="M4 12h4M20 12h4M6 9.5 4 12l2 2.5M22 9.5l2 2.5-2 2.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h3>手机 / 平板</h3>
+          <p>单指拖动旋转，双指捏合缩放。直接轻触任意展点即可查看详情；也可使用右下角单键完成整套漫游。竖屏 3D 默认取核心区，左下角“全图”可展开完整沙盘，再点“核心”回到模型。</p>
+        </article>
+        <article class="help-card help-card-key">
+          <span class="help-no">03</span>
+          <div class="help-icon" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="10" stroke="currentColor" stroke-width="1.2"/><path d="M14 8v4.5l3 2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="14" cy="14" r="1.5" fill="currentColor"/></svg>
+          </div>
+          <h3>一键漫游</h3>
+          <p><b>短按</b>切换到下一个点位并飞过去；<b>长按约 0.7 秒</b>打开当前点位详情。桌面端也可以长按空格键触发同一套逻辑。</p>
+          <div class="key-demo">
+            <span><i class="tap-ring"></i> 轻点 · 切换</span>
+            <span><i class="hold-ring"></i> 长按 · 进入</span>
+          </div>
+        </article>
+        <article class="help-card">
+          <span class="help-no">04</span>
+          <div class="help-icon" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none"><path d="m14 3 10 5.5v11L14 25 4 19.5v-11L14 3Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="m4.5 8.8 9.5 5.3 9.5-5.3M14 14.1V25" stroke="currentColor" stroke-width="1.2"/></svg>
+          </div>
+          <h3>2D / 3D 双视图</h3>
+          <p>顶部切换“2D 平面图”与“3D 全景”。2D 主视图为深色重绘总规线稿，与 3D 展馆位置、编号一一对应；左下角“官方原图”可打开 2026 官方场地图对照。键盘 <kbd>M</kbd> 也可切换。<br><span class="help-scale-inline">11 座主要展馆 · 场地约 83 公顷 · 1 场景单位 ≈ 4.8 m</span></p>
+        </article>
+      </div>
+      <div class="help-note">
+        <span class="help-note-mark">i</span>
+        <p><b>关于布局</b>：本版依据用户提供的第十六届中国航展（2026.12.07-13）官方场地图与统一尺寸展位图重绘，场地约 83 公顷，11 座主要展馆的位置、编号与场地图对应；建筑高度、景观与局部展位为数字导览示意。<br><b>关于比例</b>：场地按整幅约 83 公顷校准，1 场景单位 ≈ 4.8 m；飞机按公开机长/翼展缩略。展位图另含 12-14 号馆及商务洽谈区，本导览未全部展开。机型、表演与展陈以现场及官方发布为准。</p>
+      </div>
+      <div class="modal-foot">
+        <span>ZHUHAI AIRSHOW · DIGITAL GUIDE</span>
+        <button type="button" class="cta cta-primary" id="helpConfirm">开始探索 <span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ mode transition ============ -->
+  <div class="mode-transition" id="modeTransition" aria-hidden="true">
+    <div class="mt-sheet" aria-hidden="true"><span class="mt-grid"></span><em>2026 SITE PLAN</em></div>
+    <div class="mt-copy">
+      <span>BUILDING THE MODEL / 拉起总规</span>
+      <strong id="modeTransitionLabel">SITE MODEL / 2026</strong>
+    </div>
+  </div>
+
+  <!-- ============ official original map ============ -->
+  <div class="modal plan-original-modal" id="planOriginalModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close-plan></div>
+    <div class="modal-card plan-original-card" role="dialog" aria-modal="true" aria-labelledby="planOriginalTitle">
+      <div class="modal-head">
+        <div>
+          <p class="kicker">OFFICIAL SITE MAP / 2026</p>
+          <h2 id="planOriginalTitle">官方场地图原图</h2>
+        </div>
+        <button type="button" class="panel-close" id="planOriginalClose" aria-label="关闭官方原图">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="plan-original-frame"><img src="./assets/site_plan_2026.jpg" alt="第十六届中国航展 2026 官方场地图"></div>
+      <div class="plan-original-foot"><p>主视图为深色重绘的总规线稿；这里是用户提供的官方场地图原图，用于对照。</p><a href="./assets/site_plan_2026.jpg" target="_blank" rel="noopener">打开原图文件 ↗</a></div>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="noscript">本导览需要启用 JavaScript 与 WebGL。请更换浏览器后重试。</div>
+  </noscript>
+
+  <script src="./vendor/three.min.js"></script>
+  <script src="./assets/data.js"></script>
+  <script src="./assets/world.js"></script>
+  <script src="./assets/app.js"></script>
+</body>
+</html>
