@@ -29,16 +29,16 @@
   // so the warm windows, runway lights and aircraft navigation lights read.
   const THEMES = {
     day: {
-      skyTop: 0x5aaed0, skyHorizon: 0xffe2b5, skyBottom: 0xf0d6b3,
+      skyTop: 0x66bbd9, skyHorizon: 0xffe6bf, skyBottom: 0xf3ddba,
       sun: 0xfff1cd, sunSprite: 0xffefc4, sunOpacity: 0.8, sunScale: 160,
-      oceanDeep: 0x0d4e5e, oceanShallow: 0x3a9aa5, oceanSun: 0xfff2c9,
-      fog: 0xc7e1e4, fogDensity: 0.0006, background: 0xc4e3ea,
+      oceanDeep: 0x0c5568, oceanShallow: 0x46a9b1, oceanSun: 0xfff2c9,
+      fog: 0xd1e8e9, fogDensity: 0.00055, background: 0xcfe8ea,
       hemiSky: 0xd9f3ff, hemiGround: 0x6d7a5f, hemi: 1.1,
       ambient: 0xc4dde0, ambientInt: 0.52,
-      sunColor: 0xfff3da, sunInt: 1.55,
+      sunColor: 0xfff3da, sunInt: 1.7,
       fill: 0xa8ddec, fillInt: 0.38,
       rim: 0xffd2a0, rimInt: 0.24,
-      stars: 0, accent: 0.2, exposure: 1.08
+      stars: 0, accent: 0.2, exposure: 1.13
     },
     night: {
       skyTop: 0x020710, skyHorizon: 0x152836, skyBottom: 0x010306,
@@ -1633,9 +1633,9 @@
       this.siteGroup.add(new THREE.Points(edgeGeo, new THREE.PointsMaterial({
         map: this.tex.glow,
         color: 0x8af6ff,
-        size: 2.4,
+        size: 3.0,
         transparent: true,
-        opacity: 0.9,
+        opacity: 1,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
         sizeAttenuation: true,
@@ -1758,9 +1758,9 @@
       const apronLights = new THREE.Points(apronGeo, new THREE.PointsMaterial({
         map: this.tex.glow,
         vertexColors: true,
-        size: 2.4,
+        size: 3.0,
         transparent: true,
-        opacity: 0.9,
+        opacity: 1,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
         sizeAttenuation: true,
@@ -1791,9 +1791,9 @@
       const perimeterLights = new THREE.Points(perimeterGeo, new THREE.PointsMaterial({
         map: this.tex.glow,
         vertexColors: true,
-        size: 1.8,
+        size: 2.8,
         transparent: true,
-        opacity: 0.9,
+        opacity: 1,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
         sizeAttenuation: true,
@@ -3484,9 +3484,9 @@
       const backgroundNav = new THREE.Points(navGeo, new THREE.PointsMaterial({
         map: this.tex.glow,
         vertexColors: true,
-        size: 2.4,
+        size: 3.0,
         transparent: true,
-        opacity: 0.95,
+        opacity: 1,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
         sizeAttenuation: true,
@@ -3515,7 +3515,7 @@
       const spanU = (p.real && p.real.span ? p.real.span : 13) / METERS_PER_UNIT;
       const lengthU = (p.real && p.real.length ? p.real.length : 13) / METERS_PER_UNIT;
       const wingX = Math.max(1.0, spanU * 0.46);
-      const wingY = Math.max(0.55, spanU * 0.11);
+      const wingY = Math.max(0.8, spanU * 0.16);
       const noseZ = Math.max(1.2, lengthU * 0.42);
       const tailZ = -Math.max(1.2, lengthU * 0.44);
       const topY = Math.max(1.5, spanU * 0.32);
@@ -3527,10 +3527,10 @@
       const bulbGeo = new THREE.SphereGeometry(0.16, 6, 4);
 
       const left = new THREE.Mesh(bulbGeo, redMat);
-      left.position.set(-wingX, wingY, 0);
+      left.position.set(-wingX, wingY, 0.18);
       group.add(left);
       const right = new THREE.Mesh(bulbGeo, greenMat);
-      right.position.set(wingX, wingY, 0);
+      right.position.set(wingX, wingY, 0.18);
       group.add(right);
       const tail = new THREE.Mesh(new THREE.SphereGeometry(0.13, 6, 4), whiteMat);
       tail.position.set(0, wingY + 0.1, tailZ);
@@ -3557,9 +3557,9 @@
         group.add(sprite);
         return sprite;
       };
-      glow(0xff4c4c, -wingX, wingY, 0, 2.2, 0.7);
-      glow(0x4dff9a, wingX, wingY, 0, 2.2, 0.7);
-      glow(0xf2fbff, 0, wingY + 0.1, tailZ, 1.8, 0.55);
+      glow(0xff4c4c, -wingX, wingY, 0.18, 3.0, 0.78);
+      glow(0x4dff9a, wingX, wingY, 0.18, 3.0, 0.78);
+      glow(0xf2fbff, 0, wingY + 0.2, tailZ, 2.2, 0.62);
       const topGlow = glow(0xff3c3c, 0, topY, tailZ * 0.35, 2.2, 0.6);
       const bottomGlow = glow(0xff3c3c, 0, 0.1, tailZ * 0.35, 1.6, 0.45);
 
@@ -5330,7 +5330,7 @@
         this.themeProgress = this.themeTarget;
         this._applyThemeEnv();
       }
-      this._updateNightVisibility(this.theme === 'night');
+      this._updateNightVisibility(this.theme === 'night' && this.themeProgress > 0.35);
       this.wake();
       return this.theme;
     }
@@ -6223,12 +6223,7 @@
       if (this.radarGroupHQ) {
         this.radarGroupHQ.rotation.y = 0.7 + Math.sin(this.time * 0.28) * 0.35;
       }
-      if (this.navBeacons.length) {
-        this.navBeacons.forEach((b) => {
-          b.mats.forEach((m) => { m.opacity = 1; });
-          b.glows.forEach((g) => { g.material.opacity = 0.6; });
-        });
-      }
+
       this.pulseMats.forEach((p) => {
         p.mat.opacity = clamp(p.base + Math.sin(this.time * 1.7 * p.speed + p.phase) * 0.28, 0.08, 1);
       });
